@@ -14,12 +14,12 @@ JSON-LD, canonical/OG tags, sitemap και robots.
 index.html                 Αρχική
 epikoinonia.html           Επικοινωνία
 fysikotherapeftria/        Η Φυσικοθεραπεύτρια — βιογραφικό, μετεκπαιδεύσεις, προσέγγιση   (4 σελίδες)
-ypiresies/                 Υπηρεσίες — τι αντιμετωπίζουμε                                  (7 σελίδες)
+ypiresies/                 Υπηρεσίες — τι αντιμετωπίζουμε                                  (6 σελίδες)
 therapeies/                Θεραπείες & Τεχνικές — μέθοδοι και μέσα                         (11 σελίδες)
 styles.css  main.js  assets/  assets/photos/  sitemap.xml  robots.txt
 ```
 
-Σύνολο: **24 σελίδες** (1 αρχική + 1 επικοινωνία + 3 ενότητες + 19 σελίδες περιεχομένου).
+Σύνολο: **23 σελίδες** (1 αρχική + 1 επικοινωνία + 3 ενότητες + 18 σελίδες περιεχομένου).
 
 ## Περιεχόμενο
 
@@ -47,11 +47,14 @@ styles.css  main.js  assets/  assets/photos/  sitemap.xml  robots.txt
 
 **Τυπογραφία:** Cormorant Garamond (τίτλοι) + Jost (κείμενο) — ίδια με το reference build.
 
-**Logo στο header:** το παραδοτέο logo είναι τετράγωνο lockup (σήμα πάνω από wordmark).
-Σε ύψος 56–74px το wordmark γίνεται δυσανάγνωστο, οπότε στη μπάρα χρησιμοποιείται
-μόνο το σήμα (`assets/logo-mark.png`, με διαφάνεια) μαζί με ζωντανό κείμενο.
-Το πλήρες lockup (`assets/logo.jpg`) χρησιμοποιείται στο footer, στο about panel
-και ως `og:image` / favicon.
+**Logo (Δεκέμβριος 2026):** το τελικό λογότυπο της κ. Γκουβίρ είναι ανθρακί. Από το
+πρωτότυπο βγαίνουν τρία αρχεία: `assets/logo.jpg` (πλήρες lockup σε λευκό — footer,
+`og:image`, favicon), `assets/logo-hero.png` (σήμα + ELITE PHYSIOTHERAPY με διαφάνεια —
+στο κέντρο του hero της αρχικής) και `assets/logo-mark.png` (μόνο το σήμα — μπάρα).
+Η παλέτα navy/taupe του site προέρχεται από την προηγούμενη εκδοχή του logo.
+
+**Αρχική:** κεντραρισμένο hero με το λογότυπο στη μέση, όπως στο dentalharmonyclinic.gr.
+Στην αρχική το σήμα της μπάρας εμφανίζεται μόνο μετά το scroll.
 
 ## Φωτογραφίες
 
@@ -88,10 +91,10 @@ sips -Z 900  πηγή.jpg --out s.jpg && cwebp -q 76 -metadata none s.jpg -o ass
 - **`vercel.json`.** `noindex` στο `*.vercel.app` (ώστε να ευρετηριαστεί μόνο το τελικό domain)
   και cache στα assets.
 
-**Τοπικό SEO — εκκρεμεί.** Μόλις δοθούν διεύθυνση και τηλέφωνο, συμπληρώνονται στο `CONTACT`
-τα `street`, `locality`, `postal`, `region`, `lat`, `lng`, `maps_url` και το `locality_in`
-(π.χ. «στη Γλυφάδα»). Το `locality_in` μπαίνει αυτόματα στους τίτλους και στο h1 της αρχικής·
-τα υπόλοιπα στο schema, στα `geo.*` meta και στο `llms.txt`.
+**Τοπικό SEO.** Διεύθυνση και τηλέφωνα μπήκαν στο `CONTACT` από την επαγγελματική κάρτα
+(Δημ. Γούναρη 78, Γλυφάδα, 1ος όροφος). Το `locality_in` («στη Γλυφάδα») μπαίνει αυτόματα
+στους τίτλους και στο h1 της αρχικής. Εκκρεμούν `postal`, `lat`, `lng` και ο σύνδεσμος του
+Google Business Profile στο `maps_url`.
 
 Έλεγχος: `python3 ~/.claude/skills/seo-geo-playbook/scripts/seo_audit.py .` → 0 σφάλματα.
 
@@ -109,26 +112,23 @@ python _build/build.py
 
 ## Εκκρεμότητες πριν το go-live
 
-Οι παρακάτω τιμές είναι placeholders στο `_build/structure.py` (`CONTACT` dict).
-Μόλις δοθούν, συμπληρώνονται **σε ένα σημείο** και ο generator ενημερώνει αυτόματα
+Τα στοιχεία επικοινωνίας ζουν στο `_build/structure.py` (`CONTACT` dict).
+Συμπληρώνονται **σε ένα σημείο** και ο generator ενημερώνει αυτόματα
 τα CTA, το footer, το JSON-LD και τη σελίδα επικοινωνίας:
 
 | Στοιχείο | Κατάσταση |
 | --- | --- |
-| Τηλέφωνο | Προς συμπλήρωση — όσο λείπει, όλα τα CTA δείχνουν στην `epikoinonia.html` αντί για `tel:` |
-| Email | Προς συμπλήρωση |
-| Διεύθυνση / Τ.Κ. / περιοχή | Προς συμπλήρωση |
-| Google Maps embed | Προς συμπλήρωση — μέχρι τότε εμφανίζεται σημείωση αντί για χάρτη |
+| Τηλέφωνο / κινητό | 210 962 9171 · 695 180 4400 (από την κάρτα) |
+| Διεύθυνση | Δημ. Γούναρη 78, Γλυφάδα, 1ος όροφος — λείπει ο Τ.Κ. |
+| Instagram | `elitephysiotherapy_glyfada` |
+| Email | Προς συμπλήρωση — μέχρι τότε δεν εμφανίζεται |
+| Google Maps | Embed με αναζήτηση της διεύθυνσης — να αντικατασταθεί με το Business Profile |
 | Ωράριο | Καταχωρήθηκε γενικό («κατόπιν ραντεβού») — χρειάζεται επιβεβαίωση |
-| Social links | Κενά |
 
 Επίσης:
 
 - **Domain.** Το `SITE["url"]` είναι `https://elitephysiotherapy.gr` (placeholder).
   Επηρεάζει canonical, OG tags, JSON-LD και sitemap — αλλάξτε το πριν το deploy.
-- **Local SEO.** Δεν υπάρχει πουθενά πόλη/περιοχή στα titles και τα keywords, γιατί
-  δεν είναι γνωστή η έδρα. Μόλις οριστικοποιηθεί, προστίθεται στο `HOME_META` και
-  στο `CONTACT` — είναι ο μεγαλύτερος μοχλός για τοπικές αναζητήσεις.
 - **Εξοπλισμός.** Οι σελίδες `therapeies/tecar-therapy.html`, `therapeies/shockwave.html`
   και `therapeies/kinesiotaping.html` περιγράφουν θεραπείες που απαιτούν μηχανήματα.
   Το υλικό αντλήθηκε από τον φάκελο — **επιβεβαιώστε ότι όντως παρέχονται στο Elite**

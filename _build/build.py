@@ -162,7 +162,10 @@ def business_schema():
     if CONTACT["email"]:
         clinic["email"] = CONTACT["email"]
     if CONTACT["street"]:
-        addr = {"@type": "PostalAddress", "streetAddress": CONTACT["street"],
+        street = CONTACT["street"].replace("Δημ. ", "Δημητρίου ")
+        if CONTACT.get("floor"):
+            street += ", " + CONTACT["floor"]
+        addr = {"@type": "PostalAddress", "streetAddress": street,
                 "addressCountry": "GR"}
         if CONTACT["locality"]:
             addr["addressLocality"] = CONTACT["locality"]
@@ -326,11 +329,11 @@ def nav(depth, current_section=None, current_page=None, home=False):
     r = up(depth)
     out = [
         '  <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>',
-        '  <header class="site-header" id="top">',
+        '  <header class="site-header%s" id="top">' % (' site-header--home' if home else ''),
         '    <nav class="nav container" aria-label="Κύρια πλοήγηση">',
         '      <a href="%sindex.html" class="brand" aria-label="%s — Αρχική">'
         % (r, esc_attr(SITE["name"])),
-        '        <img src="%s%s" alt="" class="brand-mark" width="267" height="636" />'
+        '        <img src="%s%s" alt="" class="brand-mark" width="260" height="636" />'
         % (r, SITE["mark"]),
         '        <span class="brand-text"><strong>Elite Physiotherapy</strong>'
         '<span>Κέντρο Φυσικοθεραπείας &amp; Αποκατάστασης</span></span>',
@@ -398,7 +401,8 @@ def footer(depth):
     if CONTACT["street"]:
         loc = CONTACT["locality"] or ""
         pc = ("Τ.Κ. " + CONTACT["postal"]) if CONTACT["postal"] else ""
-        contact_lines.append("%s<br />%s %s" % (CONTACT["street"], loc, pc))
+        floor = (", " + CONTACT["floor"]) if CONTACT.get("floor") else ""
+        contact_lines.append(("%s%s<br />%s %s" % (CONTACT["street"], floor, loc, pc)).strip())
     else:
         contact_lines.append("Διεύθυνση: %s" % TBD)
 
@@ -424,7 +428,7 @@ def footer(depth):
         '  <footer class="site-footer">',
         '    <div class="footer-inner">',
         '      <div class="footer-brand">',
-        '        <img src="%s%s" alt="%s" class="footer-logo" width="1074" height="938" loading="lazy" />'
+        '        <img src="%s%s" alt="%s" class="footer-logo" width="1200" height="1393" loading="lazy" />'
         % (r, SITE["logo"], esc_attr(SITE["short"])),
         '        <p class="footer-tag">Αξιολόγηση, θεραπεία, επανένταξη.</p>',
         '        <p class="footer-addr">%s<br />%s</p>' % (SITE["role"], meta_text(SITE["person"])),
@@ -591,7 +595,8 @@ def aside(section, page):
     meta = []
     if CONTACT["street"]:
         meta.append('          <p class="aside-meta"><strong>Το κέντρο</strong><br />%s<br />%s</p>'
-                    % (CONTACT["street"], CONTACT["locality"] or ""))
+                    % (CONTACT["street"], ", ".join(
+                        x for x in (CONTACT["locality"], CONTACT.get("floor")) if x)))
     else:
         meta.append('          <p class="aside-meta"><strong>Διεύθυνση</strong><br />%s</p>' % TBD)
 
@@ -738,6 +743,20 @@ def build_hub(section):
     return write("%s/index.html" % section["slug"], "\n".join(html) + "\n")
 
 
+def hero_loc():
+    """Γραμμη τοποθεσιας κατω απο τα κουμπια του hero."""
+    if not CONTACT["street"]:
+        return ''
+    place = ", ".join(x for x in (CONTACT["street"], CONTACT["locality"]) if x)
+    pin = ('<svg class="ico-pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" '
+           'focusable="false"><path d="M12 2.2a7 7 0 0 0-7 7c0 5 7 12.6 7 12.6s7-7.6 7-12.6a7 '
+           '7 0 0 0-7-7Zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Z"/></svg>')
+    if CONTACT.get("maps_url"):
+        return ('        <p class="hero-loc reveal">%s<a href="%s" target="_blank" '
+                'rel="noopener noreferrer">%s</a></p>' % (pin, CONTACT["maps_url"], place))
+    return '        <p class="hero-loc reveal">%s<span>%s</span></p>' % (pin, place)
+
+
 def build_home():
     canonical = SITE["url"] + "/"
     sec = {s["slug"]: s for s in SECTIONS}
@@ -790,11 +809,11 @@ def build_home():
         nav(0, home=True),
         '  <main id="main">',
         '    <section class="hero" id="hero">',
-        '      <div class="hero-inner hero-split container">',
-        '       <div class="hero-copy">',
-        '        <h1 class="hero-h1 reveal"><span class="eyebrow">%s</span> '
-        '<span class="hero-title">Elite Physiotherapy<br /><em>by Tatiana</em></span></h1>'
-        % with_place(SITE["tagline"]),
+        '      <div class="hero-inner container">',
+        '        <img class="hero-logo reveal" src="assets/logo-hero.png" alt="Elite Physiotherapy" '
+        'width="1000" height="983" fetchpriority="high" />',
+        '        <h1 class="hero-h1 reveal"><span class="hero-by"><span class="sr-only">Elite Physiotherapy </span><em>by Tatiana</em></span>'
+        '<span class="hero-title-sub">%s</span></h1>' % with_place(SITE["tagline"]),
         '        <p class="hero-lead reveal">Σύγχρονο κέντρο φυσικοθεραπείας και αποκατάστασης, '
         'με εξειδικευμένες θεραπείες σε μυοσκελετικά και νευρολογικά προβλήματα — λεπτομερής '
         'αξιολόγηση, κλινικός συλλογισμός και ένα πλάνο φτιαγμένο για τη δική σας περίπτωση.</p>',
@@ -802,14 +821,10 @@ def build_home():
         '          %s' % cta_primary(0),
         '          <a href="#services" class="btn btn-ghost">Οι Υπηρεσίες μας</a>',
         '        </div>',
-        '       </div>',
-        '       <div class="hero-photos reveal">%s%s</div>' % (
-            photo_img(HOME_HERO[0], PHOTO_ALT[HOME_HERO[0]], 0,
-                      "(max-width: 900px) 94vw, 50vw", cls="hero-photo-main", lazy=False),
-            photo_img(HOME_HERO[1], PHOTO_ALT[HOME_HERO[1]], 0,
-                      "(max-width: 900px) 50vw, 300px", cls="hero-photo-sub", lazy=False)),
+        hero_loc(),
+        '        <a class="hero-scroll" href="#about" aria-label="Μετάβαση στην επόμενη ενότητα">'
+        '<span></span></a>',
         '      </div>',
-        '      <div class="hero-scroll" aria-hidden="true"><span></span></div>',
         '    </section>',
         '',
         '    <div class="strip" aria-hidden="true">',
@@ -957,11 +972,13 @@ def build_contact():
     if CONTACT["mobile"]:
         rows.append(('Κινητό', '<a href="tel:%s">%s</a>'
                      % (CONTACT["mobile"], CONTACT["mobile_label"])))
-    rows.append(('Email',
-                 '<a href="mailto:%s">%s</a>' % (CONTACT["email"], CONTACT["email"])
-                 if CONTACT["email"] else TBD))
+    if CONTACT["email"]:
+        rows.append(('Email', '<a href="mailto:%s">%s</a>'
+                     % (CONTACT["email"], CONTACT["email"])))
     if CONTACT["street"]:
         addr = CONTACT["street"]
+        if CONTACT.get("floor"):
+            addr += ", %s" % CONTACT["floor"]
         if CONTACT["locality"]:
             addr += "<br />%s" % CONTACT["locality"]
         if CONTACT["postal"]:
@@ -970,6 +987,9 @@ def build_contact():
         addr = TBD
     rows.append(('Διεύθυνση', addr))
     rows.append(('Ωράριο', CONTACT["hours"]))
+    for name, url in CONTACT["social"]:
+        rows.append((name, '<a href="%s" target="_blank" rel="noopener noreferrer">@%s</a>'
+                     % (url, url.rstrip("/").rsplit("/", 1)[-1])))
 
     rows_html = "".join(
         '<li><span class="contact-label">%s</span><span class="contact-value">%s</span></li>'
