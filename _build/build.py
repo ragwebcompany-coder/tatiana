@@ -285,7 +285,7 @@ def head(title, description, canonical, depth, extra_ld=None, keywords=None,
         '  <meta name="author" content="%s" />' % esc_attr(SITE["person"]),
         '  <meta name="robots" content="index, follow, max-image-preview:large, '
         'max-snippet:-1, max-video-preview:-1" />',
-        '  <meta name="theme-color" content="#1e3a5f" />',
+        '  <meta name="theme-color" content="#262628" />',
         '  <link rel="canonical" href="%s" />' % canonical,
     ]
     if CONTACT.get("lat") and CONTACT.get("lng"):

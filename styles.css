@@ -2,25 +2,26 @@
    Elite Physiotherapy by Tatiana Gkouwir
    Κέντρο Φυσικοθεραπείας & Αποκατάστασης
    Palette derived from the logo mark:
-   deep navy #1e3a5f (hue 212°) · taupe #9c8570 (hue 28°)
+   charcoal #262628 (the final logo colour) · taupe #9c8570 accent
    ============================================================ */
 
 :root {
-  /* Palette — navy spine + taupe accent, straight from the logo */
+  /* Palette — charcoal from the logo + taupe accent. The --navy* names are kept
+     from the earlier blue build; they now hold charcoal. */
   --cream:      #fbfaf9;   /* page background            */
-  --sand:       #eef1f5;   /* alternating section bg     */
-  --beige:      #dfe5ec;
-  --blush:      #e3e9f0;   /* navy wash / highlights     */
-  --navy:       #1e3a5f;   /* ← the logo colour, accent  */
-  --navy-ink:   #1a3352;   /* small text on light bg     */
-  --navy-soft:  #7d93ad;
+  --sand:       #f2f1ef;   /* alternating section bg     */
+  --beige:      #e6e4e1;
+  --blush:      #ebe9e6;   /* navy wash / highlights     */
+  --navy:       #262628;   /* ← the logo colour, accent  */
+  --navy-ink:   #1f1f21;   /* small text on light bg     */
+  --navy-soft:  #9a9a9c;
   --taupe:      #7e6a58;   /* meta text (AA on cream)    */
   --taupe-soft: #9c8570;   /* ← logo taupe, decorative   */
   --mocha:      #806b58;   /* eyebrows / meta text       */
-  --cocoa:      #16293f;   /* headings, footer bg        */
-  --ink:        #23303d;   /* body text                  */
-  --ink-soft:   #55606d;   /* secondary text             */
-  --line:       #e2e7ee;   /* hairlines / borders        */
+  --cocoa:      #161617;   /* headings, footer bg        */
+  --ink:        #2a2a2c;   /* body text                  */
+  --ink-soft:   #5e5e60;   /* secondary text             */
+  --line:       #e6e4e1;   /* hairlines / borders        */
   --white:      #ffffff;
 
   /* Back-compat aliases so component rules read the same as the
@@ -110,14 +111,14 @@ a { color: inherit; text-decoration: none; }
               color .35s var(--ease), border-color .35s var(--ease), box-shadow .4s var(--ease);
 }
 .btn-primary {
-  background: linear-gradient(135deg, #24466f 0%, #16293f 100%);
+  background: linear-gradient(135deg, #303032 0%, #161617 100%);
   color: #fff;
-  box-shadow: 0 14px 32px -14px rgba(30, 58, 95, 0.75);
+  box-shadow: 0 14px 32px -14px rgba(38, 38, 40, 0.75);
 }
 .btn-primary:hover {
-  background: linear-gradient(135deg, #2b5280 0%, #101f31 100%);
+  background: linear-gradient(135deg, #3a3a3d 0%, #0e0e0f 100%);
   transform: translateY(-3px);
-  box-shadow: 0 20px 40px -14px rgba(30, 58, 95, 0.85);
+  box-shadow: 0 20px 40px -14px rgba(38, 38, 40, 0.85);
 }
 .btn-ghost {
   background: transparent;
@@ -138,7 +139,7 @@ a { color: inherit; text-decoration: none; }
 .site-header.scrolled {
   background: rgba(251, 250, 249, 0.92);
   backdrop-filter: blur(14px);
-  box-shadow: 0 1px 0 var(--line), 0 14px 40px -30px rgba(22, 41, 63, 0.5);
+  box-shadow: 0 1px 0 var(--line), 0 14px 40px -30px rgba(22, 22, 23, 0.5);
 }
 .nav {
   display: flex;
@@ -210,14 +211,14 @@ a { color: inherit; text-decoration: none; }
 .nav-links > li > a:not(.btn):hover { color: var(--navy); }
 .nav-links > li > a:not(.btn):hover::after { transform: scaleX(1); transform-origin: left; }
 .btn-nav {
-  background: linear-gradient(135deg, #24466f 0%, #16293f 100%);
+  background: linear-gradient(135deg, #303032 0%, #161617 100%);
   color: #fff !important;
   padding: 0.7rem 1.4rem;
   border-radius: 100px;
-  box-shadow: 0 10px 24px -12px rgba(30, 58, 95, 0.8);
+  box-shadow: 0 10px 24px -12px rgba(38, 38, 40, 0.8);
 }
 .btn-nav::after { display: none !important; }
-.btn-nav:hover { background: linear-gradient(135deg, #2b5280 0%, #101f31 100%); }
+.btn-nav:hover { background: linear-gradient(135deg, #3a3a3d 0%, #0e0e0f 100%); }
 
 .nav-toggle {
   display: none;
@@ -259,7 +260,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--cream);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 24px 50px -24px rgba(22, 41, 63, 0.5);
+  box-shadow: 0 24px 50px -24px rgba(22, 22, 23, 0.5);
   opacity: 0;
   visibility: hidden;
   transition: opacity .3s var(--ease), transform .3s var(--ease);
@@ -478,7 +479,7 @@ a { color: inherit; text-decoration: none; }
   padding: clamp(1.5rem, 4vw, 2.75rem);
   border-radius: var(--radius);
   background: var(--white);
-  box-shadow: 0 40px 80px -40px rgba(22, 41, 63, 0.4);
+  box-shadow: 0 40px 80px -40px rgba(22, 22, 23, 0.4);
 }
 .about-media::after {
   content: "";
@@ -502,7 +503,7 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  box-shadow: 0 20px 44px -24px rgba(22, 41, 63, 0.55);
+  box-shadow: 0 20px 44px -24px rgba(22, 22, 23, 0.55);
 }
 .about-badge-num {
   font-family: var(--serif);
@@ -573,7 +574,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--sand);
   border-color: var(--navy);
   transform: translateY(-4px);
-  box-shadow: 0 26px 50px -26px rgba(30, 58, 95, 0.45);
+  box-shadow: 0 26px 50px -26px rgba(38, 38, 40, 0.45);
 }
 .svc-num {
   font-family: var(--serif);
@@ -844,7 +845,7 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
 
 .lead-figure {
   margin: 0 0 clamp(2rem, 4vw, 2.8rem);
-  box-shadow: 0 40px 80px -48px rgba(22, 41, 63, 0.5);
+  box-shadow: 0 40px 80px -48px rgba(22, 22, 23, 0.5);
   border-radius: var(--radius);
 }
 .lead-figure .zoom { aspect-ratio: 3 / 2; }
@@ -971,7 +972,7 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
   max-height: 94vh;
   overflow: visible;
 }
-.lightbox::backdrop { background: rgba(13, 24, 38, 0.9); }
+.lightbox::backdrop { background: rgba(12, 12, 13, 0.9); }
 .lightbox img {
   display: block;
   max-width: 96vw;
@@ -1212,7 +1213,7 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--line);
-  box-shadow: 0 40px 80px -44px rgba(22, 41, 63, 0.45);
+  box-shadow: 0 40px 80px -44px rgba(22, 22, 23, 0.45);
   min-height: 360px;
 }
 .contact-map iframe { width: 100%; height: 100%; min-height: 360px; border: 0; filter: grayscale(0.25); }
@@ -1233,7 +1234,7 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
   grid-template-columns: 1.5fr 1fr 1fr 1fr;
   gap: 2.5rem;
   padding-bottom: 3rem;
-  border-bottom: 1px solid rgba(227, 233, 240, 0.2);
+  border-bottom: 1px solid rgba(235, 233, 230, 0.2);
 }
 /* Logo artwork is on white — give it its own panel on the dark footer. */
 .footer-logo {
@@ -1270,7 +1271,7 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
   font-size: 0.82rem;
   color: var(--sand);
   opacity: 0.8;
-  border-bottom: 1px solid rgba(227, 233, 240, 0.32);
+  border-bottom: 1px solid rgba(235, 233, 230, 0.32);
   transition: opacity .3s var(--ease), color .3s var(--ease);
 }
 .footer-social a:hover { opacity: 1; color: var(--blush); }
@@ -1337,7 +1338,7 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
     gap: 0.6rem;
     padding: 6rem 1.8rem 3rem;
     background: var(--cream);
-    box-shadow: -20px 0 60px -30px rgba(22, 41, 63, 0.6);
+    box-shadow: -20px 0 60px -30px rgba(22, 22, 23, 0.6);
     transform: translateX(100%);
     transition: transform .45s var(--ease);
     overflow-y: auto;
