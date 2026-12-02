@@ -331,7 +331,7 @@ def nav(depth, current_section=None, current_page=None, home=False):
         '  <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>',
         '  <header class="site-header%s" id="top">' % (' site-header--home' if home else ''),
         '    <nav class="nav container" aria-label="Κύρια πλοήγηση">',
-        '      <a href="%sindex.html" class="brand" aria-label="%s — Αρχική">'
+        '      <a href="%sindex.html" class="brand" aria-label="%s, Αρχική">'
         % (r, esc_attr(SITE["name"])),
         '        <img src="%s%s" alt="" class="brand-mark" width="260" height="636" />'
         % (r, SITE["mark"]),
@@ -373,7 +373,7 @@ def nav(depth, current_section=None, current_page=None, home=False):
 def cta_band(depth):
     r = up(depth)
     if CONTACT["locality"]:
-        sub = "Το κέντρο δέχεται κατόπιν ραντεβού — %s." % CONTACT["locality"]
+        sub = "Το κέντρο δέχεται κατόπιν ραντεβού %s." % (CONTACT.get("locality_in") or CONTACT["locality"])
     else:
         sub = "Το κέντρο δέχεται κατόπιν ραντεβού."
     return "\n".join([
@@ -414,7 +414,7 @@ def footer(depth):
     if CONTACT["email"]:
         links.append('<a href="mailto:%s">%s</a>' % (CONTACT["email"], CONTACT["email"]))
     if not links:
-        links.append('<a href="%sepikoinonia.html">Στοιχεία επικοινωνίας — %s</a>' % (r, TBD))
+        links.append('<a href="%sepikoinonia.html">Στοιχεία επικοινωνίας: %s</a>' % (r, TBD))
 
     social = "".join('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (u, n)
                      for n, u in CONTACT["social"])
@@ -815,7 +815,7 @@ def build_home():
         '        <h1 class="hero-h1 reveal"><span class="hero-by"><span class="sr-only">Elite Physiotherapy </span><em>by Tatiana</em></span>'
         '<span class="hero-title-sub">%s</span></h1>' % with_place(SITE["tagline"]),
         '        <p class="hero-lead reveal">Σύγχρονο κέντρο φυσικοθεραπείας και αποκατάστασης, '
-        'με εξειδικευμένες θεραπείες σε μυοσκελετικά και νευρολογικά προβλήματα — λεπτομερής '
+        'με εξειδικευμένες θεραπείες σε μυοσκελετικά και νευρολογικά προβλήματα. Λεπτομερής '
         'αξιολόγηση, κλινικός συλλογισμός και ένα πλάνο φτιαγμένο για τη δική σας περίπτωση.</p>',
         '        <div class="hero-actions reveal">',
         '          %s' % cta_primary(0),
@@ -854,7 +854,7 @@ def build_home():
         '<li>Μετεκπαίδευση στο Manual Therapy από τον Σύλλογο Φυσικοθεραπευτών &amp; '
         'Χειροθεραπευτών Ελλάδος (A.M.P.G.).</li>'
         '<li>Πιστοποιήσεις σε Mulligan Therapy και Dry Needling (David G. Simons Academy).</li>'
-        '<li>BSPTS – Concept by Rigo για τη σκολίωση και τις παθήσεις της σπονδυλικής στήλης.</li>'
+        '<li>BSPTS Concept by Rigo για τη σκολίωση και τις παθήσεις της σπονδυλικής στήλης.</li>'
         '</ul>',
         '          <a href="fysikotherapeftria/viografiko.html" class="btn btn-ghost reveal">'
         'Το πλήρες βιογραφικό →</a>',
@@ -921,7 +921,7 @@ def build_home():
         '        <div class="section-head reveal">',
         '          <p class="eyebrow">Θεραπείες &amp; Τεχνικές</p>',
         '          <h2 class="section-title">Σύγχρονα μέσα,<br />επιλεγμένα με κριτήριο</h2>',
-        '          <p>Κάθε τεχνική επιλέγεται με βάση την αξιολόγηση — όχι ως πακέτο, αλλά ως '
+        '          <p>Κάθε τεχνική επιλέγεται με βάση την αξιολόγηση, όχι ως πακέτο, αλλά ως '
         'απάντηση σε ένα συγκεκριμένο εύρημα.</p>',
         '        </div>',
         '        <div class="services-grid">',
@@ -961,7 +961,7 @@ def build_home():
 def build_contact():
     canonical = SITE["url"] + "/epikoinonia.html"
     title = "Επικοινωνία | %s" % SITE["short"]
-    desc = ("Επικοινωνήστε με το Elite Physiotherapy by Tatiana Gkouwir — Κέντρο "
+    desc = ("Επικοινωνήστε με το Elite Physiotherapy by Tatiana Gkouwir, Κέντρο "
             "Φυσικοθεραπείας και Αποκατάστασης. Ραντεβού κατόπιν επικοινωνίας.")
     trail = [("Αρχική", SITE["url"] + "/"), ("Επικοινωνία", canonical)]
 
@@ -997,7 +997,7 @@ def build_contact():
 
     if CONTACT["maps"]:
         map_html = ('<div class="contact-map reveal"><iframe src="%s" loading="lazy" '
-                    'title="Χάρτης — Elite Physiotherapy" referrerpolicy='
+                    'title="Χάρτης: Elite Physiotherapy" referrerpolicy='
                     '"no-referrer-when-downgrade"></iframe></div>' % CONTACT["maps"])
     else:
         map_html = ('<div class="reveal"><div class="notice"><strong>Χάρτης και διεύθυνση.</strong>'
