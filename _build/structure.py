@@ -34,8 +34,8 @@ CONTACT = {
     "street": "Δημ. Γούναρη 78",
     "floor": "1ος όροφος",
     "locality": "Γλυφάδα",
-    "postal": None,         # π.χ. "16674" — εκκρεμει
-    "maps": "https://www.google.com/maps?q=%CE%94%CE%B7%CE%BC%CE%B7%CF%84%CF%81%CE%AF%CE%BF%CF%85+%CE%93%CE%BF%CF%8D%CE%BD%CE%B1%CF%81%CE%B7+78,+%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1&output=embed",
+    "postal": "166 74",
+    "maps": "https://www.google.com/maps?q=TATIANA+ELITEPHYSIOTHERAPY,+Dim.+Gounari+78,+Glyfada+166+74&output=embed",   # Google Business Profile
     "hours": "Δευτέρα έως Παρασκευή, κατόπιν ραντεβού. Σάββατο κατόπιν συνεννόησης.",
     "form": "https://formspree.io/f/mdezedqg",   # Formspree endpoint της φορμας επικοινωνιας
     "booking": "https://calendly.com/elitephysiotherapyglyfada/30min?hide_event_type_details=1&hide_gdpr_banner=1",   # Calendly, online ραντεβου
@@ -46,7 +46,7 @@ CONTACT = {
     "region": "Αττική",
     "lat": None,            # π.χ. "37.8651" — εκκρεμει
     "lng": None,
-    "maps_url": "https://www.google.com/maps/search/?api=1&query=%CE%94%CE%B7%CE%BC%CE%B7%CF%84%CF%81%CE%AF%CE%BF%CF%85+%CE%93%CE%BF%CF%8D%CE%BD%CE%B1%CF%81%CE%B7+78,+%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1",
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=TATIANA+ELITEPHYSIOTHERAPY+Dim.+Gounari+78+Glyfada+166+74",
 }
 
 TBD = "Προς συμπλήρωση"
