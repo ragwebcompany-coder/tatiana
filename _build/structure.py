@@ -37,6 +37,7 @@ CONTACT = {
     "postal": None,         # π.χ. "16674" — εκκρεμει
     "maps": "https://www.google.com/maps?q=%CE%94%CE%B7%CE%BC%CE%B7%CF%84%CF%81%CE%AF%CE%BF%CF%85+%CE%93%CE%BF%CF%8D%CE%BD%CE%B1%CF%81%CE%B7+78,+%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1&output=embed",
     "hours": "Δευτέρα έως Παρασκευή, κατόπιν ραντεβού. Σάββατο κατόπιν συνεννόησης.",
+    "eopyy": "Συμβεβλημένη με τον ΕΟΠΥΥ",   # None για να κρυφτει παντου
     "social": [("Instagram", "https://www.instagram.com/elitephysiotherapy_glyfada/")],
     # --- Τοπικο SEO ---
     "locality_in": "στη Γλυφάδα",   # μπαινει σε τιτλους και h1

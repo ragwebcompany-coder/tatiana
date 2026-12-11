@@ -179,6 +179,10 @@ def business_schema():
                          "latitude": CONTACT["lat"], "longitude": CONTACT["lng"]}
     if CONTACT.get("maps_url"):
         clinic["hasMap"] = CONTACT["maps_url"]
+    if CONTACT.get("eopyy"):
+        clinic["healthPlanNetworkId"] = "ΕΟΠΥΥ"
+        clinic["amenityFeature"] = [{"@type": "LocationFeatureSpecification",
+                                     "name": CONTACT["eopyy"], "value": True}]
     if CONTACT["social"]:
         clinic["sameAs"] = [u for _, u in CONTACT["social"]]
 
@@ -376,6 +380,8 @@ def cta_band(depth):
         sub = "Το κέντρο δέχεται κατόπιν ραντεβού %s." % (CONTACT.get("locality_in") or CONTACT["locality"])
     else:
         sub = "Το κέντρο δέχεται κατόπιν ραντεβού."
+    if CONTACT.get("eopyy"):
+        sub += " %s." % CONTACT["eopyy"]
     return "\n".join([
         '  <section class="cta-band">',
         '    <div class="container cta-inner">',
@@ -442,6 +448,8 @@ def footer(depth):
         '          %s' % "".join(links),
         '        </nav>',
         '        <p class="footer-hours">%s</p>' % CONTACT["hours"],
+        ('        <p class="footer-hours"><strong>%s</strong></p>' % CONTACT["eopyy"])
+        if CONTACT.get("eopyy") else '',
         '      </div>',
         '',
         '      <div class="footer-col">',
@@ -610,7 +618,8 @@ def aside(section, page):
         '        <div class="aside-card">',
         '          <h3>Κλείστε ραντεβού</h3>',
         '          <p>Το κέντρο δέχεται κατόπιν ραντεβού. Η πρώτη επίσκεψη αφιερώνεται '
-        'στην αναλυτική αξιολόγηση.</p>',
+        'στην αναλυτική αξιολόγηση.%s</p>'
+        % ((' <strong>%s.</strong>' % CONTACT["eopyy"]) if CONTACT.get("eopyy") else ''),
         '          %s' % cta_primary_block(1),
         '          <a href="../epikoinonia.html" class="btn btn-ghost btn-block">Επικοινωνία</a>',
         "\n".join(meta),
@@ -822,6 +831,7 @@ def build_home():
         '          <a href="#services" class="btn btn-ghost">Οι Υπηρεσίες μας</a>',
         '        </div>',
         hero_loc(),
+        ('        <p class="hero-eopyy reveal">%s</p>' % CONTACT["eopyy"]) if CONTACT.get("eopyy") else '',
         '        <a class="hero-scroll" href="#about" aria-label="Μετάβαση στην επόμενη ενότητα">'
         '<span></span></a>',
         '      </div>',
@@ -849,6 +859,7 @@ def build_home():
         '<li>Πτυχιούχος του τμήματος Φυσικοθεραπείας του Αλεξάνδρειου Τεχνολογικού '
         'Εκπαιδευτικού Ιδρύματος Θεσσαλονίκης (Α.Τ.Ε.Ι.Θ., 2017).</li>'
         '<li>Μέλος του Πανελληνίου Συλλόγου Φυσικοθεραπευτών.</li>'
+        + ('<li>%s.</li>' % CONTACT["eopyy"] if CONTACT.get("eopyy") else '') +
         '<li>Κλινική εμπειρία σε ιδιωτικά κέντρα φυσικοθεραπείας, με κύριο αντικείμενο τις '
         'αθλητικές κακώσεις και τις εξειδικευμένες τεχνικές αντιμετώπισής τους.</li>'
         '<li>Μετεκπαίδευση στο Manual Therapy από τον Σύλλογο Φυσικοθεραπευτών &amp; '
@@ -987,6 +998,8 @@ def build_contact():
         addr = TBD
     rows.append(('Διεύθυνση', addr))
     rows.append(('Ωράριο', CONTACT["hours"]))
+    if CONTACT.get("eopyy"):
+        rows.append(('Ασφάλιση', CONTACT["eopyy"]))
     for name, url in CONTACT["social"]:
         rows.append((name, '<a href="%s" target="_blank" rel="noopener noreferrer">@%s</a>'
                      % (url, url.rstrip("/").rsplit("/", 1)[-1])))
@@ -1095,6 +1108,8 @@ def build_llms():
     if CONTACT["phone"]:
         out.append("Τηλέφωνο: %s." % CONTACT["phone_label"])
     out.append("Ωράριο: %s" % CONTACT["hours"])
+    if CONTACT.get("eopyy"):
+        out.append("%s." % CONTACT["eopyy"])
     for section in SECTIONS:
         out += ["", "## %s" % meta_text(section["title"]), ""]
         for page in section["pages"]:

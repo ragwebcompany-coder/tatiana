@@ -390,6 +390,17 @@ a { color: inherit; text-decoration: none; }
 .hero-loc a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
 .hero-loc a:hover { border-bottom-color: var(--navy); }
 .hero-loc .ico-pin { width: 15px; height: 15px; color: var(--navy); flex: none; }
+.hero-eopyy {
+  display: inline-block;
+  margin: 0.8rem 0 0;
+  padding: 0.35rem 0.95rem;
+  border: 1px solid var(--taupe-soft);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--navy-ink);
+}
 
 .hero-scroll {
   position: relative;
