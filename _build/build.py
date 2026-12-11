@@ -752,6 +752,41 @@ def build_hub(section):
     return write("%s/index.html" % section["slug"], "\n".join(html) + "\n")
 
 
+def contact_form():
+    """Φορμα επικοινωνιας (Formspree). Αποστελλεται με fetch απο το main.js."""
+    if not CONTACT.get("form"):
+        return ''
+    opts = ['<option value="">Επιλέξτε (προαιρετικό)</option>']
+    for section in SECTIONS:
+        if section["slug"] == "ypiresies":
+            opts += ['<option>%s</option>' % esc_html(meta_text(p["title"])) for p in section["pages"]]
+    opts.append('<option>Άλλο</option>')
+    return "\n".join([
+        '          <form class="cform" id="form" action="%s" method="POST" novalidate>' % CONTACT["form"],
+        '            <input type="hidden" name="_subject" value="Νέο μήνυμα από το site: Elite Physiotherapy" />',
+        '            <input type="text" name="_gotcha" class="cform-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />',
+        '            <div class="cform-row">',
+        '              <label class="cform-field"><span>Ονοματεπώνυμο *</span>'
+        '<input type="text" name="name" autocomplete="name" required /></label>',
+        '              <label class="cform-field"><span>Τηλέφωνο *</span>'
+        '<input type="tel" name="phone" autocomplete="tel" inputmode="tel" required /></label>',
+        '            </div>',
+        '            <label class="cform-field"><span>Email</span>'
+        '<input type="email" name="email" autocomplete="email" inputmode="email" /></label>',
+        '            <label class="cform-field"><span>Θέμα</span>'
+        '<select name="topic">%s</select></label>' % "".join(opts),
+        '            <label class="cform-field"><span>Μήνυμα *</span>'
+        '<textarea name="message" rows="5" required placeholder="Περιγράψτε σύντομα το πρόβλημα '
+        'και πότε σας εξυπηρετεί να έρθετε."></textarea></label>',
+        '            <label class="cform-check"><input type="checkbox" name="consent" value="Ναι" required />'
+        '<span>Συμφωνώ να χρησιμοποιηθούν τα στοιχεία μου μόνο για να επικοινωνήσει μαζί μου '
+        'το κέντρο σχετικά με το αίτημά μου.</span></label>',
+        '            <button type="submit" class="btn btn-primary">Αποστολή μηνύματος</button>',
+        '            <p class="cform-status" role="status" aria-live="polite"></p>',
+        '          </form>',
+    ])
+
+
 def hero_loc():
     """Γραμμη τοποθεσιας κατω απο τα κουμπια του hero."""
     if not CONTACT["street"]:
@@ -1043,11 +1078,8 @@ def build_contact():
         '          <p class="contact-note">Συμπληρώστε τα στοιχεία σας ή καλέστε μας για να '
         'κανονίσουμε την πρώτη σας συνεδρία. <strong>Θα χαρούμε να απαντήσουμε σε κάθε '
         'ερώτησή σας.</strong></p>',
+        contact_form(),
         '          <ul class="contact-list">%s</ul>' % rows_html,
-        '          <div class="contact-actions">',
-        '            %s' % cta_primary(0),
-        '            <a href="ypiresies/index.html" class="btn btn-ghost">Οι υπηρεσίες μας</a>',
-        '          </div>',
         '        </div>',
         '        <div class="contact-side"><figure class="lead-figure reveal">%s</figure>%s</div>'
         % (photo_link(CONTACT_PHOTO, PHOTO_ALT[CONTACT_PHOTO], 0,

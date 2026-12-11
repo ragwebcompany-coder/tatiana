@@ -1220,6 +1220,48 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
 .contact-value a { border-bottom: 1px solid var(--navy); transition: color .3s var(--ease); }
 .contact-value a:hover { color: var(--navy-ink); }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+
+/* Contact form */
+.cform { display: grid; gap: 1.1rem; margin: 0 0 2.6rem; scroll-margin-top: 110px; }
+.cform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.cform-field { display: grid; gap: 0.4rem; }
+.cform-field > span {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mocha);
+}
+.cform input:not([type="checkbox"]), .cform select, .cform textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* no iOS zoom */
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.95rem;
+  transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.cform textarea { resize: vertical; min-height: 130px; }
+.cform input:focus, .cform select:focus, .cform textarea:focus {
+  outline: none;
+  border-color: var(--taupe-soft);
+  box-shadow: 0 0 0 3px rgba(156, 133, 112, 0.18);
+}
+.cform .is-invalid { border-color: #a33a2e !important; }
+.cform-check { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 0.9rem; color: var(--ink-soft); cursor: pointer; }
+.cform-check input { margin-top: 0.25rem; width: 17px; height: 17px; accent-color: var(--navy); flex: none; }
+.cform-check.is-invalid span { color: #a33a2e; }
+.cform .btn { justify-self: start; border: 0; cursor: pointer; }
+.cform .btn[disabled] { opacity: 0.6; cursor: progress; }
+.cform-status { margin: 0; font-size: 0.95rem; min-height: 1.4em; }
+.cform-status.ok { color: #2f6b45; }
+.cform-status.err { color: #a33a2e; }
+.cform-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 560px) {
+  .cform-row { grid-template-columns: 1fr; }
+  .cform .btn { justify-self: stretch; }
+}
 .contact-map {
   border-radius: var(--radius);
   overflow: hidden;

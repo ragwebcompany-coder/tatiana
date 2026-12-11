@@ -50,6 +50,51 @@
     });
   }
 
+  // Contact form (Formspree, sent with fetch so the visitor stays on the page)
+  var form = document.getElementById("form");
+  if (form && window.fetch && window.FormData) {
+    var status = form.querySelector(".cform-status");
+    var btn = form.querySelector("button[type=submit]");
+    var say = function (msg, cls) { status.textContent = msg; status.className = "cform-status " + cls; };
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var bad = null;
+      form.querySelectorAll("[required]").forEach(function (el) {
+        var ok = el.type === "checkbox" ? el.checked : el.value.trim() !== "";
+        var target = el.type === "checkbox" ? el.closest(".cform-check") : el;
+        target.classList.toggle("is-invalid", !ok);
+        if (!ok && !bad) bad = el;
+      });
+      var email = form.elements.email;
+      if (email && email.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value)) {
+        email.classList.add("is-invalid");
+        bad = bad || email;
+      } else if (email) { email.classList.remove("is-invalid"); }
+      if (bad) {
+        say("Συμπληρώστε τα πεδία με αστερίσκο και αποδεχτείτε τη χρήση των στοιχείων.", "err");
+        bad.focus();
+        return;
+      }
+      btn.disabled = true;
+      say("Αποστολή…", "");
+      fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          form.reset();
+          say("Ευχαριστούμε! Λάβαμε το μήνυμά σας και θα επικοινωνήσουμε μαζί σας σύντομα.", "ok");
+        })
+        .catch(function () {
+          say("Κάτι πήγε στραβά. Δοκιμάστε ξανά ή καλέστε μας στο 210 962 9171.", "err");
+        })
+        .then(function () { btn.disabled = false; });
+    });
+    form.addEventListener("input", function (e) { e.target.classList.remove("is-invalid"); });
+    form.addEventListener("change", function (e) {
+      var c = e.target.closest(".cform-check");
+      if (c) c.classList.remove("is-invalid");
+    });
+  }
+
   // Reveal on scroll
   var revealEls = document.querySelectorAll(".reveal");
   // Dev aid / safety: reveal everything at once
