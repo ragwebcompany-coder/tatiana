@@ -38,6 +38,7 @@ CONTACT = {
     "maps": "https://www.google.com/maps?q=%CE%94%CE%B7%CE%BC%CE%B7%CF%84%CF%81%CE%AF%CE%BF%CF%85+%CE%93%CE%BF%CF%8D%CE%BD%CE%B1%CF%81%CE%B7+78,+%CE%93%CE%BB%CF%85%CF%86%CE%AC%CE%B4%CE%B1&output=embed",
     "hours": "Δευτέρα έως Παρασκευή, κατόπιν ραντεβού. Σάββατο κατόπιν συνεννόησης.",
     "form": "https://formspree.io/f/mdezedqg",   # Formspree endpoint της φορμας επικοινωνιας
+    "booking": "https://calendly.com/elitephysiotherapyglyfada/30min?hide_event_type_details=1&hide_gdpr_banner=1",   # Calendly, online ραντεβου
     "eopyy": "Συμβεβλημένη με τον ΕΟΠΥΥ",   # None για να κρυφτει παντου
     "social": [("Instagram", "https://www.instagram.com/elitephysiotherapy_glyfada/")],
     # --- Τοπικο SEO ---

@@ -50,6 +50,27 @@
     });
   }
 
+  // Calendly: load the widget script only when the booking section comes near
+  var cal = document.querySelector(".calendly-inline-widget");
+  if (cal) {
+    var loadCal = function () {
+      if (loadCal.done) return;
+      loadCal.done = true;
+      var sc = document.createElement("script");
+      sc.src = "https://assets.calendly.com/assets/external/widget.js";
+      sc.async = true;
+      document.body.appendChild(sc);
+    };
+    if (location.hash === "#booking" || !("IntersectionObserver" in window)) {
+      loadCal();
+    } else {
+      var calIo = new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { loadCal(); calIo.disconnect(); }
+      }, { rootMargin: "600px 0px" });
+      calIo.observe(cal);
+    }
+  }
+
   // Contact form (Formspree, sent with fetch so the visitor stays on the page)
   var form = document.getElementById("form");
   if (form && window.fetch && window.FormData) {

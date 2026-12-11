@@ -116,7 +116,19 @@ def cta_primary_block(depth):
             % up(depth))
 
 
+def booking_href(depth):
+    return "%sepikoinonia.html#booking" % up(depth)
+
+
+def booking_btn(depth, cls="btn btn-ghost"):
+    if not CONTACT.get("booking"):
+        return ''
+    return '<a href="%s" class="%s">Online ραντεβού</a>' % (booking_href(depth), cls)
+
+
 def nav_cta(depth):
+    if CONTACT.get("booking"):
+        return '<a href="%s" class="btn btn-nav">Ραντεβού</a>' % booking_href(depth)
     if CONTACT["phone"]:
         return '<a href="tel:%s" class="btn btn-nav">Ραντεβού</a>' % CONTACT["phone"]
     return '<a href="%sepikoinonia.html" class="btn btn-nav">Ραντεβού</a>' % up(depth)
@@ -179,6 +191,9 @@ def business_schema():
                          "latitude": CONTACT["lat"], "longitude": CONTACT["lng"]}
     if CONTACT.get("maps_url"):
         clinic["hasMap"] = CONTACT["maps_url"]
+    if CONTACT.get("booking"):
+        clinic["potentialAction"] = {"@type": "ReserveAction", "name": "Online ραντεβού",
+                                     "target": SITE["url"] + "/epikoinonia.html#booking"}
     if CONTACT.get("eopyy"):
         clinic["healthPlanNetworkId"] = "ΕΟΠΥΥ"
         clinic["amenityFeature"] = [{"@type": "LocationFeatureSpecification",
@@ -392,6 +407,7 @@ def cta_band(depth):
         '      </div>',
         '      <div class="cta-actions">',
         '        %s' % cta_primary(depth),
+        '        %s' % booking_btn(depth),
         '        <a href="%sepikoinonia.html" class="btn btn-ghost">Στοιχεία Επικοινωνίας</a>' % r,
         '      </div>',
         '    </div>',
@@ -621,7 +637,8 @@ def aside(section, page):
         'στην αναλυτική αξιολόγηση.%s</p>'
         % ((' <strong>%s.</strong>' % CONTACT["eopyy"]) if CONTACT.get("eopyy") else ''),
         '          %s' % cta_primary_block(1),
-        '          <a href="../epikoinonia.html" class="btn btn-ghost btn-block">Επικοινωνία</a>',
+        '          %s' % (booking_btn(1, "btn btn-ghost btn-block")
+                          or '<a href="../epikoinonia.html" class="btn btn-ghost btn-block">Επικοινωνία</a>'),
         "\n".join(meta),
         '        </div>',
         '        <div class="aside-card">',
@@ -752,6 +769,28 @@ def build_hub(section):
     return write("%s/index.html" % section["slug"], "\n".join(html) + "\n")
 
 
+def booking_section():
+    """Online ραντεβου (Calendly). Το script φορτωνει οταν πλησιασει η ενοτητα (main.js)."""
+    if not CONTACT.get("booking"):
+        return ''
+    return "\n".join([
+        '    <section class="booking" id="booking">',
+        '      <div class="container">',
+        '        <div class="section-head reveal">',
+        '          <p class="eyebrow">Online ραντεβού</p>',
+        '          <h2 class="section-title">Κλείστε online την ώρα<br />που σας εξυπηρετεί</h2>',
+        '          <p>Διαλέξτε ημέρα και ώρα από το ημερολόγιο. Θα λάβετε επιβεβαίωση στο email σας.</p>',
+        '        </div>',
+        '        <div class="booking-frame">',
+        '          <div class="calendly-inline-widget" data-url="%s"></div>' % esc_attr(CONTACT["booking"]),
+        '          <noscript><p><a href="%s" target="_blank" rel="noopener noreferrer">'
+        'Ανοίξτε το ημερολόγιο ραντεβού</a></p></noscript>' % esc_attr(CONTACT["booking"]),
+        '        </div>',
+        '      </div>',
+        '    </section>',
+    ])
+
+
 def contact_form():
     """Φορμα επικοινωνιας (Formspree). Αποστελλεται με fetch απο το main.js."""
     if not CONTACT.get("form"):
@@ -863,7 +902,7 @@ def build_home():
         'αξιολόγηση, κλινικός συλλογισμός και ένα πλάνο φτιαγμένο για τη δική σας περίπτωση.</p>',
         '        <div class="hero-actions reveal">',
         '          %s' % cta_primary(0),
-        '          <a href="#services" class="btn btn-ghost">Οι Υπηρεσίες μας</a>',
+        '          %s' % (booking_btn(0) or '<a href="#services" class="btn btn-ghost">Οι Υπηρεσίες μας</a>'),
         '        </div>',
         hero_loc(),
         ('        <p class="hero-eopyy reveal">%s</p>' % CONTACT["eopyy"]) if CONTACT.get("eopyy") else '',
@@ -1086,6 +1125,7 @@ def build_contact():
                       "(max-width: 980px) 94vw, 560px"), map_html),
         '      </div>',
         '    </section>',
+        booking_section(),
         '  </main>',
         cta_band(0),
         footer(0),
@@ -1142,6 +1182,8 @@ def build_llms():
     out.append("Ωράριο: %s" % CONTACT["hours"])
     if CONTACT.get("eopyy"):
         out.append("%s." % CONTACT["eopyy"])
+    if CONTACT.get("booking"):
+        out.append("Online ραντεβού: %s/epikoinonia.html#booking" % SITE["url"])
     for section in SECTIONS:
         out += ["", "## %s" % meta_text(section["title"]), ""]
         for page in section["pages"]:

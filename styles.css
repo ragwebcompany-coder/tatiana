@@ -1221,6 +1221,23 @@ a.svc:hover .svc-more { color: var(--navy-ink); transform: translateX(4px); }
 .contact-value a:hover { color: var(--navy-ink); }
 .contact-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
 
+/* Online booking (Calendly) */
+.booking { padding-block: var(--section-y); background: var(--sand); scroll-margin-top: 70px; }
+.booking-frame {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -40px rgba(22, 22, 23, 0.35);
+}
+.calendly-inline-widget { min-width: 320px; height: 700px; }
+@media (max-width: 640px) {
+  .booking-frame { border-radius: 14px; margin-inline: -0.4rem; }
+  .calendly-inline-widget { height: 1000px; }
+}
+
 /* Contact form */
 .cform { display: grid; gap: 1.1rem; margin: 0 0 2.6rem; scroll-margin-top: 110px; }
 .cform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
