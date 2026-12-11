@@ -22,7 +22,10 @@ from structure import (  # noqa: E402
     PHOTO_DIR, PHOTO_PORTRAIT, PHOTOS, HOME_PORTRAIT, HOME_SPACE,
     PHOTO_ALT, CARD_PHOTOS, HOME_HERO, HOME_PROCESS, HOME_GALLERY, CONTACT_PHOTO,
     ABOUT_TYPE, CREDENTIALS, FAQS,
+    CLINIC_COORDS, AREAS, METRO_NEAREST, AREA_TOPICS, AREA_FAQS,
 )
+import math  # noqa: E402
+from itertools import combinations  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = ("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,"
@@ -191,6 +194,9 @@ def business_schema():
                          "latitude": CONTACT["lat"], "longitude": CONTACT["lng"]}
     if CONTACT.get("maps_url"):
         clinic["hasMap"] = CONTACT["maps_url"]
+    clinic["areaServed"] = [{"@type": "City", "name": "Γλυφάδα", "url": SITE["url"] + "/"}] + [
+        {"@type": "Place", "name": a[1], "url": "%s/perioxes/%s.html" % (SITE["url"], a[0])}
+        for a in AREAS]
     if CONTACT.get("booking"):
         clinic["potentialAction"] = {"@type": "ReserveAction", "name": "Online ραντεβού",
                                      "target": SITE["url"] + "/epikoinonia.html#booking"}
@@ -481,7 +487,11 @@ def footer(depth):
         '      </div>',
         '    </div>',
         '',
-        '    <p class="medical-disclaimer">Το περιεχόμενο του ιστότοπου έχει ενημερωτικό '
+        '    <nav class="footer-areas" aria-label="Περιοχές">'
+    '<a href="%sperioxes/index.html">Περιοχές</a>%s</nav>'
+    % (r, "".join('<a href="%sperioxes/%s.html">%s</a>' % (r, a[0], a[1]) for a in AREAS)),
+    '',
+    '    <p class="medical-disclaimer">Το περιεχόμενο του ιστότοπου έχει ενημερωτικό '
         'χαρακτήρα και δεν υποκαθιστά την ιατρική συμβουλή, διάγνωση ή θεραπεία. Για κάθε '
         'θέμα υγείας απευθυνθείτε στον ιατρό ή στον φυσικοθεραπευτή σας.</p>',
         '',
@@ -767,6 +777,281 @@ def build_hub(section):
         footer(1),
     ]
     return write("%s/index.html" % section["slug"], "\n".join(html) + "\n")
+
+
+# ---------------------------------------------------------------------------
+# Τοπικες σελιδες (perioxes/)
+# ---------------------------------------------------------------------------
+
+COMPASS = ["βόρεια", "βορειοανατολικά", "ανατολικά", "νοτιοανατολικά",
+           "νότια", "νοτιοδυτικά", "δυτικά", "βορειοδυτικά"]
+
+
+def km(a, b):
+    lat1, lon1, lat2, lon2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = (math.sin((lat2 - lat1) / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+    return 6371 * 2 * math.asin(math.sqrt(h))
+
+
+def km_label(d):
+    if d < 1:
+        return "λιγότερο από 1 χλμ"
+    r = round(d * 2) / 2
+    return "περίπου %s χλμ" % (("%g" % r).replace(".", ","))
+
+
+def bearing(a, b):
+    """Κατευθυνση απο το a προς το b, σε 8 σημεια."""
+    lat1, lat2 = math.radians(a[0]), math.radians(b[0])
+    dl = math.radians(b[1] - a[1])
+    x = math.sin(dl) * math.cos(lat2)
+    y = math.cos(lat1) * math.sin(lat2) - math.sin(lat1) * math.cos(lat2) * math.cos(dl)
+    deg = (math.degrees(math.atan2(x, y)) + 360) % 360
+    return COMPASS[int((deg + 22.5) // 45) % 8]
+
+
+def s_acc(acc):
+    """«το Ελληνικό» -> «στο Ελληνικό»."""
+    return "σ" + acc
+
+
+def spread(n_items, k, n_pages):
+    """Για καθε σελιδα, k απο n_items δεικτες, με ελαχιστη επικαλυψη αναμεσα στις σελιδες."""
+    chosen, used = [], [0] * n_items
+    for _ in range(n_pages):
+        best = min(combinations(range(n_items), k), key=lambda c: (
+            max((len(set(c) & p) for p in chosen), default=0),
+            sum(len(set(c) & p) for p in chosen),
+            sum(used[x] for x in c), c))
+        chosen.append(set(best))
+        for x in best:
+            used[x] += 1
+    return [sorted(c) for c in chosen]
+
+
+def area_info():
+    """Ολα τα παραγωγα δεδομενα ανα περιοχη (υπολογιζονται, δεν γραφονται με το χερι)."""
+    topic_pick = spread(len(AREA_TOPICS), 6, len(AREAS))
+    faq_pick = spread(len(AREA_FAQS), 3, len(AREAS))
+    out = []
+    for i, (slug, name, acc, lat, lng, muni, station) in enumerate(AREAS):
+        here = (lat, lng)
+        others = sorted((km(here, (o[3], o[4])), o) for o in AREAS if o[0] != slug)
+        out.append({
+            "slug": slug, "name": name, "acc": acc, "lat": lat, "lng": lng, "muni": muni,
+            "station": station,
+            "dist": km(CLINIC_COORDS, here),
+            "dir_to_clinic": bearing(here, CLINIC_COORDS),
+            "near": [o for _, o in others[:5]],
+            "topics": [AREA_TOPICS[j] for j in topic_pick[i]],
+            "faqs": [AREA_FAQS[j] for j in faq_pick[i]],
+        })
+    return out
+
+
+AREA_INFO = area_info()
+
+
+def page_by_key(key):
+    sec_slug, page_slug = key.split("/")
+    sec = next(x for x in SECTIONS if x["slug"] == sec_slug)
+    return next(p for p in sec["pages"] if p["slug"] == page_slug)
+
+
+def directions_url(name):
+    from urllib.parse import quote_plus
+    dest = "%s, %s %s" % (CONTACT["street"].replace("Δημ. ", "Δημητρίου "),
+                          CONTACT["locality"], CONTACT["postal"] or "")
+    return ("https://www.google.com/maps/dir/?api=1&amp;origin=%s&amp;destination=%s"
+            % (quote_plus(name + ", Αττική"), quote_plus(dest.strip())))
+
+
+def area_aside():
+    return "\n".join([
+        '      <aside class="svc-aside">',
+        '        <div class="aside-card">',
+        '          <h3>Κλείστε ραντεβού</h3>',
+        '          <p>Το κέντρο δέχεται κατόπιν ραντεβού. Η πρώτη επίσκεψη αφιερώνεται '
+        'στην αναλυτική αξιολόγηση.%s</p>'
+        % ((' <strong>%s.</strong>' % CONTACT["eopyy"]) if CONTACT.get("eopyy") else ''),
+        '          %s' % cta_primary_block(1),
+        '          %s' % (booking_btn(1, "btn btn-ghost btn-block")
+                          or '<a href="../epikoinonia.html" class="btn btn-ghost btn-block">Επικοινωνία</a>'),
+        '          <p class="aside-meta"><strong>Το κέντρο</strong><br />%s, %s<br />%s %s</p>'
+        % (CONTACT["street"], CONTACT.get("floor") or "", CONTACT["locality"], CONTACT["postal"] or ""),
+        '        </div>',
+        '        <div class="aside-card">',
+        '          <h3>Περιοχές</h3>',
+        '          <nav class="aside-links" aria-label="Περιοχές">%s</nav>'
+        % "".join('<a href="%s.html">%s</a>' % (a["slug"], a["name"]) for a in AREA_INFO),
+        '          <p style="margin:1rem 0 0"><a href="index.html" class="svc-more">'
+        'Όλες οι περιοχές →</a></p>',
+        '        </div>',
+        '      </aside>',
+    ])
+
+
+def build_area(a):
+    canonical = "%s/perioxes/%s.html" % (SITE["url"], a["slug"])
+    dist = km_label(a["dist"])
+    title = "Φυσικοθεραπεία %s, φυσικοθεραπευτής | %s" % (a["name"], SITE["short"])
+    if len(title) > 65:
+        title = "Φυσικοθεραπεία %s | %s" % (a["name"], SITE["short"])
+    h1 = "Φυσικοθεραπεία κοντά %s" % s_acc(a["acc"])
+    desc = ("Φυσικοθεραπεία κοντά %s: Elite Physiotherapy, Τατιάνα Γκουβίρ. Κέντρο στη "
+            "Δημ. Γούναρη 78, Γλυφάδα, %s. Συμβεβλημένη με ΕΟΠΥΥ. Τηλ. %s."
+            % (s_acc(a["acc"]), dist, CONTACT["phone_label"]))
+    trail = [("Αρχική", SITE["url"] + "/"), ("Περιοχές", SITE["url"] + "/perioxes/"),
+             (a["name"], canonical)]
+
+    local_q = ("Πού βρίσκεται το κέντρο φυσικοθεραπείας κοντά %s;" % s_acc(a["acc"]),
+               "Το Elite Physiotherapy βρίσκεται στη Δημ. Γούναρη 78, 1ος όροφος, στη Γλυφάδα. "
+               "Από %s βρίσκεται %s %s, σε ευθεία." % (a["acc"], dist, a["dir_to_clinic"]))
+    faqs = [local_q] + a["faqs"]
+
+    metro_km = km_label(km(CLINIC_COORDS, METRO_NEAREST[1:]))
+    if a["station"] == METRO_NEAREST[0]:
+        metro = ("Ο σταθμός «%s» της γραμμής 2 του μετρό απέχει %s από το κέντρο."
+                 % (METRO_NEAREST[0], metro_km))
+    elif a["station"]:
+        metro = ("Με το μετρό (γραμμή 2), από τον σταθμό «%s» έως τον σταθμό «%s», που "
+                 "απέχει %s από το κέντρο." % (a["station"], METRO_NEAREST[0], metro_km))
+    else:
+        metro = ""
+
+    near_txt = ", ".join(n[1] for n in a["near"][:3])
+    topics_html = "".join(
+        '<a class="area-topic" href="../%s.html"><strong>%s</strong><span>%s</span></a>'
+        % (k, page_by_key(k)["title"], page_by_key(k)["lead"]) for k in a["topics"])
+    chips = "".join('<a class="chip" href="%s.html">%s</a>' % (n[0], n[1]) for n in a["near"])
+    faq_html = "".join('<details><summary>%s</summary><p>%s</p></details>'
+                       % (esc_html(q), esc_html(ans)) for q, ans in faqs)
+
+    body = [
+        '        <h2>Το κέντρο</h2>',
+        '        <p class="lead-p">Το Elite Physiotherapy είναι κέντρο φυσικοθεραπείας και '
+        'αποκατάστασης στη Γλυφάδα, με υπεύθυνη τη φυσικοθεραπεύτρια <a href="../fysikotherapeftria/'
+        'viografiko.html">Τατιάνα Γκουβίρ</a>, η οποία είναι συμβεβλημένη με τον ΕΟΠΥΥ.</p>',
+        '        <p>Για όσους μένουν ή εργάζονται %s (%s), το κέντρο βρίσκεται %s %s, σε '
+        'ευθεία. Το επισκέπτονται επίσης ασθενείς από κοντινές περιοχές όπως %s.</p>'
+        % (s_acc(a["acc"]), a["muni"], dist, a["dir_to_clinic"], near_txt),
+        '        <p>Κάθε θεραπεία ξεκινά με αναλυτική αξιολόγηση και συνεχίζει με εξατομικευμένο '
+        'πλάνο, που συνδυάζει χειροθεραπεία, σύγχρονα θεραπευτικά μέσα και θεραπευτική άσκηση.</p>',
+        '        <h2>Θέματα που αντιμετωπίζουμε</h2>',
+        '        <div class="area-topics">%s</div>' % topics_html,
+        '        <p><a href="../ypiresies/index.html">Όλες οι υπηρεσίες</a> · '
+        '<a href="../therapeies/index.html">Όλες οι θεραπείες</a></p>',
+        '        <h2>Πώς θα έρθετε %s</h2>' % ("από " + a["acc"]),
+        '        <p>Το κέντρο είναι στη Δημ. Γούναρη 78, 1ος όροφος, Γλυφάδα %s. Από %s η '
+        'απόσταση είναι %s σε ευθεία. %s</p>' % (CONTACT["postal"] or "", a["acc"], dist, metro),
+        '        <p class="area-actions"><a class="btn btn-ghost" href="%s" target="_blank" '
+        'rel="noopener noreferrer">Οδηγίες από %s</a></p>' % (directions_url(a["name"]), a["acc"]),
+        ('        <div class="contact-map area-map"><iframe src="%s" loading="lazy" '
+         'title="Χάρτης: Elite Physiotherapy, Γλυφάδα" referrerpolicy="no-referrer-when-downgrade">'
+         '</iframe></div>' % CONTACT["maps"].replace("&", "&amp;")) if CONTACT.get("maps") else '',
+        '        <h3>Κοντινές περιοχές</h3>',
+        '        <div class="chips">%s</div>' % chips,
+        '        <h2 class="faq-title" id="faq">Συχνές ερωτήσεις</h2>',
+        '        <div class="faq">%s</div>' % faq_html,
+        byline({"slug": "perioxes"}),
+    ]
+
+    schemas = [
+        breadcrumb_schema(trail),
+        ld({"@context": "https://schema.org", "@type": "MedicalWebPage",
+            "@id": canonical, "url": canonical, "name": meta_text(h1),
+            "description": meta_text(desc), "inLanguage": "el",
+            "isPartOf": {"@id": WEBSITE_ID}, "about": {"@id": CLINIC_ID},
+            "author": {"@id": PERSON_ID}, "publisher": {"@id": CLINIC_ID},
+            "datePublished": "2026-12-11", "dateModified": "2026-12-11",
+            "spatialCoverage": {"@type": "Place", "name": a["name"],
+                                "geo": {"@type": "GeoCoordinates",
+                                        "latitude": a["lat"], "longitude": a["lng"]}}}),
+        ld({"@context": "https://schema.org", "@type": "FAQPage", "@id": canonical + "#faq",
+            "inLanguage": "el",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": ans}}
+                           for q, ans in faqs]}),
+    ]
+    html = [
+        head(title, desc, canonical, 1, schemas, image=HOME_SPACE[0][0]),
+        nav(1, "perioxes"),
+        '  <main id="main">',
+        '<nav class="crumbs container" aria-label="Διαδρομή">'
+        '<a href="../index.html">Αρχική</a><span class="sep">/</span>'
+        '<a href="index.html">Περιοχές</a><span class="sep">/</span>'
+        '<span aria-current="page">%s</span></nav>' % a["name"],
+        '    <section class="page-hero" data-mark="◎">',
+        '      <div class="container">',
+        '        <p class="eyebrow">Κέντρο στη Γλυφάδα · %s από %s</p>' % (dist, a["acc"]),
+        '        <h1 class="page-title">%s</h1>' % h1,
+        '        <p class="page-lead">Elite Physiotherapy, φυσικοθεραπεύτρια Τατιάνα Γκουβίρ. '
+        'Δημ. Γούναρη 78, 1ος όροφος, Γλυφάδα. %s</p>' % CONTACT["hours"],
+        '      </div>',
+        '    </section>',
+        '    <section class="svc-detail">',
+        '      <div class="container svc-detail-grid">',
+        '        <article class="svc-body">',
+        "\n".join(body),
+        '        </article>',
+        area_aside(),
+        '      </div>',
+        '    </section>',
+        '  </main>',
+        cta_band(1),
+        footer(1),
+    ]
+    return write("perioxes/%s.html" % a["slug"], "\n".join(html) + "\n")
+
+
+def build_areas_hub():
+    canonical = SITE["url"] + "/perioxes/"
+    title = "Φυσικοθεραπεία στη νότια Αθήνα: περιοχές | %s" % SITE["short"]
+    desc = ("Το Elite Physiotherapy στη Γλυφάδα εξυπηρετεί Ελληνικό, Αργυρούπολη, Βούλα, "
+            "Άλιμο, Ηλιούπολη, Άγιο Δημήτριο, Βάρη, Βουλιαγμένη και Τερψιθέα.")
+    trail = [("Αρχική", SITE["url"] + "/"), ("Περιοχές", canonical)]
+    rows = sorted(AREA_INFO, key=lambda a: a["dist"])
+    items = ['<a class="area-row" href="../index.html"><strong>Γλυφάδα</strong>'
+             '<span>Η έδρα του κέντρου, Δημ. Γούναρη 78</span></a>']
+    items += ['<a class="area-row" href="%s.html"><strong>%s</strong><span>%s σε ευθεία · %s</span></a>'
+              % (a["slug"], a["name"], km_label(a["dist"]), a["muni"]) for a in rows]
+    collection = ld({
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "@id": canonical, "url": canonical, "name": "Περιοχές", "description": desc,
+        "inLanguage": "el", "isPartOf": {"@id": WEBSITE_ID}, "about": {"@id": CLINIC_ID},
+        "mainEntity": {"@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": "Φυσικοθεραπεία κοντά " + s_acc(a["acc"]),
+             "url": "%s/perioxes/%s.html" % (SITE["url"], a["slug"])}
+            for i, a in enumerate(rows, start=1)]},
+    })
+    html = [
+        head(title, desc, canonical, 1, [breadcrumb_schema(trail), collection],
+             image=HOME_SPACE[0][0]),
+        nav(1, "perioxes"),
+        '  <main id="main">',
+        '<nav class="crumbs container" aria-label="Διαδρομή">'
+        '<a href="../index.html">Αρχική</a><span class="sep">/</span>'
+        '<span aria-current="page">Περιοχές</span></nav>',
+        '    <section class="page-hero" data-mark="◎">',
+        '      <div class="container">',
+        '        <p class="eyebrow">Περιοχές</p>',
+        '        <h1 class="page-title">Φυσικοθεραπεία στη νότια Αθήνα</h1>',
+        '        <p class="page-lead">Το κέντρο βρίσκεται στη Γλυφάδα, στη Δημ. Γούναρη 78, '
+        'και δέχεται ασθενείς από όλα τα νότια προάστια. Οι αποστάσεις είναι σε ευθεία, από το '
+        'κέντρο κάθε περιοχής.</p>',
+        '      </div>',
+        '    </section>',
+        '    <section class="svc-detail">',
+        '      <div class="container">',
+        '        <div class="area-list">%s</div>' % "".join(items),
+        '      </div>',
+        '    </section>',
+        '  </main>',
+        cta_band(1),
+        footer(1),
+    ]
+    return write("perioxes/index.html", "\n".join(html) + "\n")
 
 
 def booking_section():
@@ -1139,6 +1424,8 @@ def sitemap_image(path):
         return DEFAULT_IMAGE
     if path == "epikoinonia.html":
         return CONTACT_PHOTO
+    if path.startswith("perioxes/"):
+        return HOME_SPACE[0][0]
     key = path[:-5]
     if key.endswith("/index"):
         sec = next(x for x in SECTIONS if x["slug"] == key.split("/")[0])
@@ -1153,6 +1440,10 @@ def build_sitemap(paths):
     for path in paths:
         if path == "index.html":
             loc, prio = SITE["url"] + "/", "1.0"
+        elif path == "perioxes/index.html":
+            loc, prio = "%s/perioxes/" % SITE["url"], "0.7"
+        elif path.startswith("perioxes/"):
+            loc, prio = "%s/%s" % (SITE["url"], path), "0.8"
         elif path.endswith("/index.html"):
             loc, prio = "%s/%s" % (SITE["url"], path[:-len("index.html")]), "0.8"
         else:
@@ -1190,6 +1481,9 @@ def build_llms():
             out.append("- [%s](%s/%s/%s.html): %s"
                        % (meta_text(page["title"]), SITE["url"], section["slug"],
                           page["slug"], meta_text(page["lead"])))
+    out += ["", "## Περιοχές", ""]
+    for a in AREAS:
+        out.append("- [Φυσικοθεραπεία κοντά σ%s](%s/perioxes/%s.html)" % (a[2], SITE["url"], a[0]))
     out += ["", "## Επικοινωνία", "",
             "- [Επικοινωνία και ραντεβού](%s/epikoinonia.html)" % SITE["url"]]
     write("llms.txt", "\n".join(out) + "\n")
@@ -1217,6 +1511,9 @@ def main():
         paths.append(build_hub(section))
         for page in section["pages"]:
             paths.append(build_leaf(section, page))
+    paths.append(build_areas_hub())
+    for a in AREA_INFO:
+        paths.append(build_area(a))
     build_sitemap(paths)
     build_llms()
     print("Παρήχθησαν %d σελίδες + sitemap.xml + robots.txt" % len(paths))

@@ -1,6 +1,6 @@
 # Elite Physiotherapy by Tatiana Gkouwir
 
-> Elite Physiotherapy by Tatiana Gkouwir, Κέντρο Φυσικοθεραπείας και Αποκατάστασης. Manual Therapy, Dry Needling, Tecar, κρουστικός υπέρηχος, θεραπευτική άσκηση, αθλητικές κακώσεις, σκολίωση και λεμφοίδημα, με εξατομικευμένο πλάνο αποκατάστασης.
+> Φυσικοθεραπεία στη Γλυφάδα από τη φυσικοθεραπεύτρια Τατιάνα Γκουβίρ, συμβεβλημένη με τον ΕΟΠΥΥ. Manual Therapy, Dry Needling, Shockwave, αθλητικές κακώσεις, σκολίωση.
 
 Φυσικοθεραπεύτρια: Τατιάνα Γκουβίρ, πτυχιούχος Φυσικοθεραπείας Α.Τ.Ε.Ι. Θεσσαλονίκης (2017), μέλος του Πανελληνίου Συλλόγου Φυσικοθεραπευτών.
 Διεύθυνση: Δημ. Γούναρη 78, Γλυφάδα 166 74.
@@ -35,6 +35,18 @@ Online ραντεβού: https://elitephysiotherapy.gr/epikoinonia.html#booking
 - [Ηλεκτροθεραπεία](https://elitephysiotherapy.gr/therapeies/ilektrotherapeia.html): Εφαρμογή θεραπευτικών ρευμάτων μέσω ηλεκτροδίων στο δέρμα, για την ανακούφιση από τον πόνο, τη χαλάρωση του μυικού σπασμού και την ενεργοποίηση των μυών.
 - [Πρεσοθεραπεία](https://elitephysiotherapy.gr/therapeies/presotherapeia.html): Διαδοχική συμπίεση των άκρων με ειδικές περιχειρίδες αέρα, που υποστηρίζει τη φλεβική και λεμφική κυκλοφορία και μειώνει το οίδημα και το αίσθημα βάρους.
 - [Θεραπευτικές ασκήσεις](https://elitephysiotherapy.gr/therapeies/therapeftiki-askisi.html): Medical Training Therapy: στοχευμένο πρόγραμμα σωματικής άσκησης για τη βελτίωση του κινητικού ελλείμματος, της ιδιοδεκτικότητας και της ισορροπίας.
+
+## Περιοχές
+
+- [Φυσικοθεραπεία κοντά στο Ελληνικό](https://elitephysiotherapy.gr/perioxes/elliniko.html)
+- [Φυσικοθεραπεία κοντά στην Αργυρούπολη](https://elitephysiotherapy.gr/perioxes/argyroupoli.html)
+- [Φυσικοθεραπεία κοντά στη Βούλα](https://elitephysiotherapy.gr/perioxes/voula.html)
+- [Φυσικοθεραπεία κοντά στον Άλιμο](https://elitephysiotherapy.gr/perioxes/alimos.html)
+- [Φυσικοθεραπεία κοντά στην Ηλιούπολη](https://elitephysiotherapy.gr/perioxes/ilioupoli.html)
+- [Φυσικοθεραπεία κοντά στον Άγιο Δημήτριο](https://elitephysiotherapy.gr/perioxes/agios-dimitrios.html)
+- [Φυσικοθεραπεία κοντά στη Βάρη](https://elitephysiotherapy.gr/perioxes/vari.html)
+- [Φυσικοθεραπεία κοντά στη Βουλιαγμένη](https://elitephysiotherapy.gr/perioxes/vouliagmeni.html)
+- [Φυσικοθεραπεία κοντά στην Τερψιθέα](https://elitephysiotherapy.gr/perioxes/terpsithea.html)
 
 ## Επικοινωνία
 
